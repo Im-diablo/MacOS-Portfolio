@@ -56,7 +56,8 @@ const Dock = () => {
     };
   }, []);
 
-  const toggleApp = (app: any) => {
+  type DockApp = (typeof dockApps)[number];
+  const toggleApp = (app: DockApp) => {
     //TODO Implement Open Window Logic
   };
 
@@ -73,7 +74,7 @@ const Dock = () => {
               data-tooltip-content={name}
               data-tooltip-delay-show={150}
               disabled={!canOpen}
-              onClick={() => toggleApp({ app })}
+              onClick={() => toggleApp(app)}
             >
               <img
                 src={`/images/${icon}`}
