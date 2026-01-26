@@ -1,199 +1,297 @@
 # 🍎 MacOS Portfolio
 
-A stunning, interactive portfolio website that replicates the macOS desktop experience in the browser. Built with modern web technologies to showcase your work in an innovative and engaging way.
+### _Interactive macOS desktop experience in your browser_
 
-![MacOS Portfolio Preview](public/images/wallpaper.png)
+A pixel-perfect recreation of macOS interface built with React, TypeScript, and GSAP animations. Experience the familiar macOS environment while exploring my portfolio with interactive dock, windows, and authentic macOS UI elements.
+
+## 📋 Table of Contents
+
+- [Features](#-features)
+- [Tech Stack](#️-tech-stack--prerequisites)
+- [Architecture](#️-architecture-diagram)
+- [Project Structure](#-project-structure)
+- [User Guide](#-user-guide)
+- [Developer Guide](#-developer-guide)
+- [Contributing](#-contributing)
+- [Known Issues](#️-known-issues)
 
 ## ✨ Features
 
-- 🖥️ **Authentic macOS Experience** - Pixel-perfect recreation of macOS Big Sur/Monterey interface
-- 🎨 **Interactive Desktop** - Fully functional dock, windows, and desktop icons
-- 📱 **Responsive Design** - Optimized for desktop, tablet, and mobile devices
-- ⚡ **Lightning Fast** - Built with Vite for optimal performance
-- 🎭 **Smooth Animations** - Fluid transitions and hover effects
-- 🌐 **Modern Stack** - React 18, TypeScript, and Tailwind CSS
+| Feature                  | Description                              | Status   |
+| ------------------------ | ---------------------------------------- | -------- |
+| **macOS Interface**      | Authentic Big Sur/Monterey design        | Complete |
+| **Interactive Dock**     | Animated dock with hover effects         | Complete |
+| **Window Management**    | Multi-window system with focus/minimize  | Complete |
+| **GSAP Animations**      | Smooth text hover & dock animations      | Complete |
+| **Portfolio Showcase**   | Projects, skills, contact, and gallery   | Complete |
+| **State Management**     | Zustand for window state management      | Complete |
+| **Responsive Design**    | Desktop & tablet optimized               | Complete |
+| **Performance**          | Vite-powered fast loading                | Complete |
+| **Interactive Elements** | Dynamic font weight animations           | Complete |
 
-## 🚀 Quick Start
+## 🛠️ Tech Stack & Prerequisites
 
-### Prerequisites
+### Core Technologies
 
-- Node.js 18+ 
-- npm or yarn
+```mermaid
+graph TB
+    A[React 19.2.0] --> B[TypeScript 5.9.3]
+    B --> C[Vite 7.2.4]
+    C --> D[Tailwind CSS 4.1.18]
+    D --> E[GSAP Animation]
+    E --> F[Georama Font]
+    
+    G[Node.js 18+] --> H[npm/yarn]
+    H --> C
+    
+    I[ESLint 9.39.1] --> C
+```
 
-### Installation
+### Libraries & Dependencies
 
-1. **Clone the repository**
-   ```bash
-   git clone https://github.com/yourusername/macos-portfolio.git
-   cd macos-portfolio
-   ```
+| Library | Version | Purpose |
+|---------|---------|----------|
+| @gsap/react | ^2.1.2 | GSAP React integration |
+| @tailwindcss/vite | ^4.1.18 | Tailwind Vite plugin |
+| gsap | ^3.14.2 | Animation library |
+| react | ^19.2.0 | UI framework |
+| react-dom | ^19.2.0 | DOM rendering |
+| tailwindcss | ^4.1.18 | Utility-first CSS |
+| dayjs | ^1.11.19 | Date manipulation |
+| immer | ^11.1.3 | Immutable state updates |
+| lucide-react | ^0.563.0 | Icon library |
+| react-tooltip | ^5.30.0 | Tooltip components |
+| zustand | ^5.0.10 | State management |
+| typescript | ~5.9.3 | Type safety |
+| vite | ^7.2.4 | Build tool |
+| eslint | ^9.39.1 | Code linting |
 
-2. **Install dependencies**
-   ```bash
-   npm install
-   ```
+### Requirements
 
-3. **Start development server**
-   ```bash
-   npm run dev
-   ```
+| Tool           | Version | Purpose               |
+| -------------- | ------- | --------------------- |
+| Node.js        | 18+     | Runtime               |
+| npm/yarn       | Latest  | Package Manager       |
+| Modern Browser | -       | Chrome/Firefox/Safari |
 
-4. **Open your browser**
-   ```
-   http://localhost:5173
-   ```
+## 🏗️ Architecture Diagram
 
-## 🛠️ Tech Stack
-
-| Technology | Purpose | Version |
-|------------|---------|---------|
-| **React** | UI Framework | ^18.3.1 |
-| **TypeScript** | Type Safety | ^5.6.2 |
-| **Vite** | Build Tool | ^6.0.1 |
-| **Tailwind CSS** | Styling | ^3.4.15 |
-| **ESLint** | Code Linting | ^9.15.0 |
+```mermaid
+flowchart TD
+    A[main.tsx] --> B[App.tsx]
+    B --> C[Navbar Component]
+    B --> D[Welcome Component]
+    B --> E[Dock Component]
+    
+    C --> F[dayjs Time Display]
+    C --> G[Navigation Links]
+    
+    D --> H[useGSAP Hook]
+    H --> I[setupTextHover]
+    I --> J[Font Weight Animation]
+    
+    E --> K[Dock Apps]
+    E --> L[Window Management]
+    L --> M[useWindowStore]
+    
+    M --> N[Zustand State]
+    N --> O[Window Config]
+    N --> P[Open/Close/Focus]
+    
+    Q[Constants] --> R[dockApps]
+    Q --> S[locations]
+    Q --> T[blogPosts]
+    Q --> U[techStack]
+    
+    V[GSAP Animations] --> W[Dock Hover]
+    V --> X[Text Effects]
+    
+    Y[Tailwind CSS] --> Z[Styling]
+```
 
 ## 📁 Project Structure
 
 ```
 MacOS-Portfolio/
-├── public/                 # Static assets
-│   ├── images/            # UI images and wallpapers
-│   ├── icons/             # Application icons
-│   └── files/             # Documents and files
+├── public/
+│   ├── images/              # Wallpapers, app icons & UI assets
+│   │   ├── wallpaper*.png   # Desktop backgrounds
+│   │   ├── finder.png       # App icons
+│   │   ├── safari.png
+│   │   ├── terminal.png
+│   │   └── ...
+│   ├── icons/               # System icons (SVG)
+│   │   ├── github.svg
+│   │   ├── linkedin.svg
+│   │   └── ...
+│   └── files/
+│       └── resume.pdf       # Resume document
 ├── src/
-│   ├── components/        # React components
-│   │   └── Navbar.tsx     # Navigation bar component
-│   ├── constants/         # App constants and data
-│   │   └── index.ts       # Navigation links and config
-│   ├── App.tsx           # Main application component
-│   ├── main.tsx          # Application entry point
-│   └── index.css         # Global styles and Tailwind
-├── tsconfig.json         # TypeScript configuration
-├── vite.config.ts        # Vite configuration
-└── tailwind.config.js    # Tailwind CSS configuration
+│   ├── components/
+│   │   ├── Welcome.tsx      # Landing page with GSAP text effects
+│   │   ├── Navbar.tsx       # Top navigation bar
+│   │   ├── Dock.tsx         # Interactive dock component
+│   │   └── index.ts         # Component exports
+│   ├── constants/
+│   │   └── index.ts         # App configuration & data
+│   ├── store/
+│   │   └── window.ts        # Zustand window state management
+│   ├── index.css           # Global Tailwind styles
+│   ├── App.tsx             # Root component
+│   └── main.tsx            # Entry point
+├── vite.config.ts          # Build configuration with aliases
+├── tsconfig*.json          # TypeScript configurations
+└── eslint.config.js        # ESLint configuration
 ```
 
-## 🎨 Customization
+## 👤 User Guide
 
-### Adding New Navigation Items
+### Quick Start
 
-Edit `src/constants/index.ts`:
+```bash
+# 1. Clone repository
+git clone <repository-url>
+cd MacOS-Portfolio
+
+# 2. Install dependencies
+npm install
+
+# 3. Start development server
+npm run dev
+
+# 4. Open browser
+open http://localhost:5173
+```
+
+### Available Commands
+
+| Command           | Action               |
+| ----------------- | -------------------- |
+| `npm run dev`     | Start dev server     |
+| `npm run build`   | Build for production |
+| `npm run preview` | Preview build        |
+| `npm run lint`    | Check code quality   |
+
+## 👨💻 Developer Guide
+
+### Component Architecture
 
 ```typescript
-const navLinks: NavLink[] = [
-    { id: 1, name: "Home" },
-    { id: 2, name: "About" },
-    { id: 3, name: "Contact" },
-    { id: 4, name: "Projects" }, // Add new items here
-]
+// App.tsx - Main layout
+const App = () => (
+  <main>
+    <Navbar />    // Top navigation with time & links
+    <Welcome />   // Landing page with GSAP effects
+    <Dock />      // Interactive dock with apps
+  </main>
+);
+
+// Dock.tsx - Interactive dock
+const Dock = () => {
+  const { openWindow, closeWindow, windows } = useWindowStore();
+  
+  useGSAP(() => {
+    // Dock icon hover animations
+    const animateIcons = (mouseX) => {
+      // Scale and translate based on mouse distance
+    };
+  });
+};
+
+// Welcome.tsx - GSAP text effects
+const Welcome = () => {
+  const setupTextHover = (container, type) => {
+    // Font weight animation based on mouse proximity
+  };
+};
 ```
 
-### Changing Wallpaper
+### Key Features Implementation
 
-Replace the wallpaper in `src/index.css`:
+- **Window Management**: Zustand store with immer for immutable updates
+- **Dock Animations**: GSAP-powered scale and position animations
+- **Font Weight Animation**: Dynamic `fontVariationSettings` with GSAP
+- **Mouse Interaction**: Distance-based intensity calculation
+- **State Management**: Centralized window state with focus/z-index handling
+- **Path Aliases**: Vite configuration for clean imports (`#components`, `#store`)
 
-```css
-body {
-  background-image: url("/images/your-wallpaper.png");
-}
+### Configuration Files
+
+```typescript
+// constants/index.ts - App data
+export const dockApps = [...];     // Dock applications
+export const locations = {...};    // File system structure
+export const WINDOW_CONFIG = {...}; // Initial window states
+
+// store/window.ts - State management
+const useWindowStore = create(immer((set) => ({
+  windows: WINDOW_CONFIG,
+  openWindow: (windowKey, data) => {...},
+  closeWindow: (windowKey) => {...},
+  focusWindow: (windowKey) => {...}
+})));
 ```
 
-### Customizing Colors
+### Customization Points
 
-Modify the Tailwind theme in `tailwind.config.js` or use CSS custom properties in `src/index.css`.
+```typescript
+// Font weights configuration
+const FONT_WEIGHTS = {
+  subtitle: { min: 100, max: 400, default: 100 },
+  title: { min: 400, max: 900, default: 400 },
+};
 
-## 🔧 Available Scripts
-
-| Command | Description |
-|---------|-------------|
-| `npm run dev` | Start development server |
-| `npm run build` | Build for production |
-| `npm run preview` | Preview production build |
-| `npm run lint` | Run ESLint |
-
-## 📱 Responsive Design
-
-The portfolio is fully responsive with breakpoints:
-
-- **Desktop**: 1024px and above
-- **Tablet**: 768px - 1023px  
-- **Mobile**: Below 768px
-
-## 🎯 Performance
-
-- ⚡ **Lighthouse Score**: 95+
-- 🚀 **First Contentful Paint**: < 1.5s
-- 📦 **Bundle Size**: < 500KB gzipped
-- 🔄 **Hot Module Replacement**: Instant updates during development
-
-## 🌟 Key Components
-
-### Navbar Component
-- Responsive navigation bar
-- Dynamic menu items from constants
-- macOS-style styling
-
-### Desktop Environment
-- Interactive dock with hover effects
-- Draggable windows
-- Context menus
-- File system simulation
-
-## 🚀 Deployment
-
-### Vercel (Recommended)
-
-1. Push your code to GitHub
-2. Connect your repository to Vercel
-3. Deploy automatically on every push
-
-### Netlify
-
-1. Build the project: `npm run build`
-2. Upload the `dist` folder to Netlify
-3. Configure redirects for SPA routing
-
-### GitHub Pages
-
-1. Install gh-pages: `npm install --save-dev gh-pages`
-2. Add deploy script to package.json:
-   ```json
-   "scripts": {
-     "deploy": "gh-pages -d dist"
-   }
-   ```
-3. Run: `npm run build && npm run deploy`
+// Dock apps configuration
+const dockApps = [
+  { id: "finder", name: "Portfolio", icon: "finder.png", canOpen: true },
+  { id: "safari", name: "Articles", icon: "safari.png", canOpen: true },
+  // ... more apps
+];
+```
 
 ## 🤝 Contributing
 
-1. Fork the repository
-2. Create a feature branch: `git checkout -b feature/amazing-feature`
-3. Commit changes: `git commit -m 'Add amazing feature'`
-4. Push to branch: `git push origin feature/amazing-feature`
-5. Open a Pull Request
+### Contribution Workflow
 
-## 📄 License
+```mermaid
+flowchart LR
+    A[Fork Repo] --> B[Clone]
+    B --> C[Branch]
+    C --> D[Code]
+    D --> E[Test]
+    E --> F[Commit]
+    F --> G[Push]
+    G --> H[PR]
+    H --> I[Review]
+    I --> J[Merge]
+```
 
-This project is licensed under the MIT License - see the [LICENSE](LICENSE) file for details.
+### Guidelines
 
-## 🙏 Acknowledgments
+- Follow TypeScript best practices
+- Maintain responsive design
+- Test animations on different devices
+- Keep components modular
+- Document complex logic
+- Use path aliases for imports
+- Follow Zustand patterns for state management
 
-- Apple Inc. for the beautiful macOS design inspiration
-- The React and Vite teams for excellent developer tools
-- Tailwind CSS for the utility-first CSS framework
-- The open-source community for continuous inspiration
+## ⚠️ Known Issues
 
-## 📞 Contact
-
-- **Portfolio**: [Your Portfolio URL]
-- **Email**: your.email@example.com
-- **LinkedIn**: [Your LinkedIn Profile]
-- **GitHub**: [Your GitHub Profile]
+| Issue                 | Status        | Workaround                  |
+| --------------------- | ------------- | --------------------------- |
+| Mobile responsiveness | In Progress   | Desktop/tablet only message |
+| Font loading delay    | Investigating | Preload Georama font        |
+| GSAP cleanup          | Fixed         | Proper useEffect cleanup    |
+| Window positioning    | Minor         | Fixed positions in CSS      |
+| Gallery images        | Missing       | Placeholder images needed   |
 
 ---
 
 <div align="center">
-  <p>Made with ❤️ and lots of ☕</p>
-  <p>⭐ Star this repo if you found it helpful!</p>
+  <h3>Made With 💗 by BlaZe</h3>
+  <p><em>Bringing macOS magic to the web</em></p>
+  
+  [![GitHub stars](https://img.shields.io/github/stars/username/macos-portfolio?style=social)](https://github.com/username/macos-portfolio)
+  [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
 </div>
