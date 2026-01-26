@@ -3,8 +3,16 @@ import { useGSAP } from "@gsap/react";
 import { useRef } from "react";
 import { Tooltip } from "react-tooltip";
 import gsap from "gsap";
+import useWindowStore from "#store/window";
+
+interface WindowStore {
+  openWindow: (id: string) => void;
+  closeWindow: (id: string) => void;
+  windows: Record<string, { isOpen: boolean }>;
+}
 
 const Dock = () => {
+  const { openWindow, closeWindow, windows } = useWindowStore() as WindowStore;
   const dockRef = useRef<HTMLDivElement>(null);
 
   useGSAP(() => {
@@ -58,7 +66,17 @@ const Dock = () => {
 
   type DockApp = (typeof dockApps)[number];
   const toggleApp = (app: DockApp) => {
-    //TODO Implement Open Window Logic
+    if (!app.canOpen) return;
+
+    const window = windows[app.id];
+
+    if (!window) {
+      console.log(`Window Not Found for App: ${app.id}`);
+      return;
+    }
+
+    if (window.isOpen) closeWindow(app.id);
+    else openWindow(app.id);
   };
 
   return (
@@ -74,7 +92,7 @@ const Dock = () => {
               data-tooltip-content={name}
               data-tooltip-delay-show={150}
               disabled={!canOpen}
-              onClick={() => toggleApp(app)}
+              onClick={() => toggleApp({ id, name, icon, canOpen })}
             >
               <img
                 src={`/images/${icon}`}
