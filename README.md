@@ -21,13 +21,16 @@ A pixel-perfect recreation of macOS interface built with React, TypeScript, and 
 | ------------------------ | ---------------------------------------- | -------- |
 | **macOS Interface**      | Authentic Big Sur/Monterey design        | Complete |
 | **Interactive Dock**     | Animated dock with hover effects         | Complete |
-| **Window Management**    | Multi-window system with focus/minimize  | Complete |
+| **Window Management**    | Multi-window system with focus/minimize/maximize | Complete |
 | **GSAP Animations**      | Smooth text hover & dock animations      | Complete |
 | **Portfolio Showcase**   | Projects, skills, contact, and gallery   | Complete |
 | **State Management**     | Zustand for window state management      | Complete |
 | **Responsive Design**    | Desktop & tablet optimized               | Complete |
 | **Performance**          | Vite-powered fast loading                | Complete |
 | **Interactive Elements** | Dynamic font weight animations           | Complete |
+| **Window Wrapper HOC**   | Reusable window component wrapper        | Complete |
+| **Draggable Windows**    | GSAP Draggable plugin integration        | Complete |
+| **Terminal Interface**   | Tech stack display in terminal style     | Complete |
 
 ## 🛠️ Tech Stack & Prerequisites
 
@@ -82,31 +85,37 @@ flowchart TD
     B --> C[Navbar Component]
     B --> D[Welcome Component]
     B --> E[Dock Component]
+    B --> F[Terminal Window]
     
-    C --> F[dayjs Time Display]
-    C --> G[Navigation Links]
+    C --> G[dayjs Time Display]
+    C --> H[Navigation Links]
     
-    D --> H[useGSAP Hook]
-    H --> I[setupTextHover]
-    I --> J[Font Weight Animation]
+    D --> I[useGSAP Hook]
+    I --> J[setupTextHover]
+    J --> K[Font Weight Animation]
     
-    E --> K[Dock Apps]
-    E --> L[Window Management]
-    L --> M[useWindowStore]
+    E --> L[Dock Apps]
+    E --> M[Window Management]
+    M --> N[useWindowStore]
     
-    M --> N[Zustand State]
-    N --> O[Window Config]
-    N --> P[Open/Close/Focus]
+    N --> O[Zustand State]
+    O --> P[Window Config]
+    O --> Q[Open/Close/Focus/Maximize]
     
-    Q[Constants] --> R[dockApps]
-    Q --> S[locations]
-    Q --> T[blogPosts]
-    Q --> U[techStack]
+    R[WindowWrapper HOC] --> S[Draggable Windows]
+    R --> T[Window Animations]
     
-    V[GSAP Animations] --> W[Dock Hover]
-    V --> X[Text Effects]
+    U[Constants] --> V[dockApps]
+    U --> W[locations]
+    U --> X[blogPosts]
+    U --> Y[techStack]
+    U --> Z[socials]
     
-    Y[Tailwind CSS] --> Z[Styling]
+    AA[GSAP Animations] --> BB[Dock Hover]
+    AA --> CC[Text Effects]
+    AA --> DD[Window Transitions]
+    
+    EE[Tailwind CSS] --> FF[Styling]
 ```
 
 ## 📁 Project Structure
@@ -115,32 +124,53 @@ flowchart TD
 MacOS-Portfolio/
 ├── public/
 │   ├── images/              # Wallpapers, app icons & UI assets
-│   │   ├── wallpaper*.png   # Desktop backgrounds
+│   │   ├── wallpaper*.png   # Desktop backgrounds (4 variants)
 │   │   ├── finder.png       # App icons
 │   │   ├── safari.png
 │   │   ├── terminal.png
-│   │   └── ...
+│   │   ├── contact.png
+│   │   ├── photos.png
+│   │   ├── trash.png
+│   │   ├── blog*.png        # Blog post images
+│   │   └── logo.svg         # Brand logo
 │   ├── icons/               # System icons (SVG)
 │   │   ├── github.svg
 │   │   ├── linkedin.svg
-│   │   └── ...
-│   └── files/
-│       └── resume.pdf       # Resume document
+│   │   ├── twitter.svg
+│   │   ├── wifi.svg
+│   │   ├── search.svg
+│   │   ├── user.svg
+│   │   └── mode.svg
+│   ├── files/
+│   │   └── resume.pdf       # Resume document
+│   ├── macbook.png          # Device mockup
+│   └── vite.svg             # Vite logo
 ├── src/
 │   ├── components/
 │   │   ├── Welcome.tsx      # Landing page with GSAP text effects
 │   │   ├── Navbar.tsx       # Top navigation bar
 │   │   ├── Dock.tsx         # Interactive dock component
+│   │   ├── WindowControls.tsx # Window control buttons
 │   │   └── index.ts         # Component exports
 │   ├── constants/
 │   │   └── index.ts         # App configuration & data
 │   ├── store/
 │   │   └── window.ts        # Zustand window state management
+│   ├── hoc/
+│   │   └── WindowWrapper.tsx # Higher-order component for windows
+│   ├── windows/
+│   │   ├── Terminal.tsx     # Terminal window component
+│   │   └── index.ts         # Window exports
+│   ├── assets/              # Static assets
 │   ├── index.css           # Global Tailwind styles
 │   ├── App.tsx             # Root component
 │   └── main.tsx            # Entry point
+├── CHANGELOG.md            # Project changelog
+├── CONTRIBUTING.md         # Contribution guidelines
+├── LICENSE                 # MIT license
 ├── vite.config.ts          # Build configuration with aliases
 ├── tsconfig*.json          # TypeScript configurations
+├── jsconfig.json           # JavaScript configuration
 └── eslint.config.js        # ESLint configuration
 ```
 
@@ -178,30 +208,57 @@ open http://localhost:5173
 
 ```typescript
 // App.tsx - Main layout
-const App = () => (
-  <main>
-    <Navbar />    // Top navigation with time & links
-    <Welcome />   // Landing page with GSAP effects
-    <Dock />      // Interactive dock with apps
-  </main>
-);
+const App = () => {
+  gsap.registerPlugin(Draggable);
+  return (
+    <main>
+      <Navbar />     // Top navigation with time & links
+      <Welcome />    // Landing page with GSAP effects
+      <Dock />       // Interactive dock with apps
+      <Terminal />   // Terminal window component
+    </main>
+  );
+};
 
 // Dock.tsx - Interactive dock
 const Dock = () => {
   const { openWindow, closeWindow, windows } = useWindowStore();
   
   useGSAP(() => {
-    // Dock icon hover animations
-    const animateIcons = (mouseX) => {
+    const animateIcons = (mouseX: number) => {
       // Scale and translate based on mouse distance
+      const intensity = Math.exp(-(distance ** 2.5) / 30000);
+      gsap.to(icon, {
+        scale: 1 + 0.25 * intensity,
+        y: -15 * intensity,
+        duration: 0.2,
+        ease: "power1.out",
+      });
     };
   });
+};
+
+// WindowWrapper.tsx - HOC for window management
+const WindowWrapper = (Component, windowKey) => {
+  const Wrapped = (props) => {
+    const { focusWindow, windows } = useWindowStore();
+    const { isOpen, zIndex, isMaximized } = windows[windowKey];
+    
+    useGSAP(() => {
+      // Draggable functionality
+      const [instance] = Draggable.create(el, {
+        onPress: () => focusWindow(windowKey),
+      });
+    });
+  };
 };
 
 // Welcome.tsx - GSAP text effects
 const Welcome = () => {
   const setupTextHover = (container, type) => {
     // Font weight animation based on mouse proximity
+    const intensity = Math.exp(-(distance ** 2) / 20000);
+    animateLetter(letter, min + (max - min) * intensity);
   };
 };
 ```
@@ -209,27 +266,52 @@ const Welcome = () => {
 ### Key Features Implementation
 
 - **Window Management**: Zustand store with immer for immutable updates
-- **Dock Animations**: GSAP-powered scale and position animations
-- **Font Weight Animation**: Dynamic `fontVariationSettings` with GSAP
-- **Mouse Interaction**: Distance-based intensity calculation
-- **State Management**: Centralized window state with focus/z-index handling
-- **Path Aliases**: Vite configuration for clean imports (`#components`, `#store`)
+- **Dock Animations**: GSAP-powered scale and position animations with exponential distance calculation
+- **Font Weight Animation**: Dynamic `fontVariationSettings` with GSAP for interactive text
+- **Mouse Interaction**: Distance-based intensity calculation for smooth hover effects
+- **State Management**: Centralized window state with focus/z-index/maximize handling
+- **Draggable Windows**: GSAP Draggable plugin for window movement
+- **Window Wrapper HOC**: Reusable higher-order component for window functionality
+- **Path Aliases**: Vite configuration for clean imports (`#components`, `#store`, `#hoc`, `#windows`)
+- **Responsive Design**: Desktop-first approach with mobile fallback message
+- **Terminal Interface**: Tech stack display with terminal-style UI
 
 ### Configuration Files
 
 ```typescript
 // constants/index.ts - App data
-export const dockApps = [...];     // Dock applications
-export const locations = {...};    // File system structure
-export const WINDOW_CONFIG = {...}; // Initial window states
+export const dockApps = [...];        // Dock applications
+export const locations = {...};       // File system structure
+export const WINDOW_CONFIG = {...};   // Initial window states
+export const techStack = [...];       // Technology categories
+export const blogPosts = [...];       // Blog post data
+export const socials = [...];         // Social media links
+export const gallery = [...];         // Photo gallery images
 
 // store/window.ts - State management
 const useWindowStore = create(immer((set) => ({
   windows: WINDOW_CONFIG,
+  nextZIndex: INITIAL_Z_INDEX + 1,
   openWindow: (windowKey, data) => {...},
   closeWindow: (windowKey) => {...},
-  focusWindow: (windowKey) => {...}
+  focusWindow: (windowKey) => {...},
+  minimizeWindow: (windowKey) => {...},
+  maximizeWindow: (windowKey) => {...}
 })));
+
+// vite.config.ts - Path aliases
+export default defineConfig({
+  plugins: [react(), tailwindcss()],
+  resolve: {
+    alias: {
+      '#components': resolve('src/components'),
+      '#constants': resolve('src/constants'),
+      '#store': resolve('src/store'),
+      '#hoc': resolve('src/hoc'),
+      '#windows': resolve('src/windows')
+    }
+  }
+});
 ```
 
 ### Customization Points
@@ -237,7 +319,7 @@ const useWindowStore = create(immer((set) => ({
 ```typescript
 // Font weights configuration
 const FONT_WEIGHTS = {
-  subtitle: { min: 100, max: 400, default: 100 },
+  subtitle: { min: 300, max: 600, default: 300 },
   title: { min: 400, max: 900, default: 400 },
 };
 
@@ -245,8 +327,23 @@ const FONT_WEIGHTS = {
 const dockApps = [
   { id: "finder", name: "Portfolio", icon: "finder.png", canOpen: true },
   { id: "safari", name: "Articles", icon: "safari.png", canOpen: true },
-  // ... more apps
+  { id: "photos", name: "Gallery", icon: "photos.png", canOpen: true },
+  { id: "contact", name: "Contact", icon: "contact.png", canOpen: true },
+  { id: "terminal", name: "Skills", icon: "terminal.png", canOpen: true },
+  { id: "trash", name: "Archive", icon: "trash.png", canOpen: false },
 ];
+
+// Window configuration
+const WINDOW_CONFIG = {
+  finder: { isOpen: false, zIndex: INITIAL_Z_INDEX, data: null, isMaximized: false },
+  contact: { isOpen: false, zIndex: INITIAL_Z_INDEX, data: null, isMaximized: false },
+  resume: { isOpen: false, zIndex: INITIAL_Z_INDEX, data: null, isMaximized: false },
+  safari: { isOpen: false, zIndex: INITIAL_Z_INDEX, data: null, isMaximized: false },
+  photos: { isOpen: false, zIndex: INITIAL_Z_INDEX, data: null, isMaximized: false },
+  terminal: { isOpen: false, zIndex: INITIAL_Z_INDEX, data: null, isMaximized: false },
+  txtfile: { isOpen: false, zIndex: INITIAL_Z_INDEX, data: null, isMaximized: false },
+  imgfile: { isOpen: false, zIndex: INITIAL_Z_INDEX, data: null, isMaximized: false },
+};
 ```
 
 ## 🤝 Contributing
@@ -280,11 +377,12 @@ flowchart LR
 
 | Issue                 | Status        | Workaround                  |
 | --------------------- | ------------- | --------------------------- |
-| Mobile responsiveness | In Progress   | Desktop/tablet only message |
+| Mobile responsiveness | Intentional   | Desktop/tablet only message |
 | Font loading delay    | Investigating | Preload Georama font        |
-| GSAP cleanup          | Fixed         | Proper useEffect cleanup    |
-| Window positioning    | Minor         | Fixed positions in CSS      |
-| Gallery images        | Missing       | Placeholder images needed   |
+| GSAP cleanup          | Fixed         | Proper useGSAP cleanup      |
+| Window positioning    | Fixed         | Draggable positioning       |
+| Gallery images        | Placeholder   | Using sample images         |
+| Window resize         | Minor         | Fixed window dimensions     |
 
 ---
 
