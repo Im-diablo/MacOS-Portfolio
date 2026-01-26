@@ -1,6 +1,6 @@
 # 🍎 MacOS Portfolio
 
-### _Interactive macOS desktop experience in your browser_
+## _Interactive macOS desktop experience in your browser_
 
 A pixel-perfect recreation of macOS interface built with React, TypeScript, and GSAP animations. Experience the familiar macOS environment while exploring my portfolio with interactive dock, windows, and authentic macOS UI elements.
 
@@ -120,7 +120,7 @@ flowchart TD
 
 ## 📁 Project Structure
 
-```
+```text
 MacOS-Portfolio/
 ├── public/
 │   ├── images/              # Wallpapers, app icons & UI assets

@@ -7,8 +7,17 @@ import { Draggable } from "gsap/all";
 const WindowWrapper = (Component: any, windowKey: any) => {
   const Wrapped = (props: any) => {
     const { focusWindow, windows } = useWindowStore() as any;
-    const { isOpen, zIndex, isMaximized } = windows[windowKey];
+    const windowState = windows[windowKey] ?? {
+      isOpen: false,
+      zIndex: 0,
+      isMaximized: false,
+    };
+    if (!windows[windowKey]) {
+      console.warn(`Window key "${windowKey}" not found in store.`);
+    }
+    const { isOpen, zIndex, isMaximized } = windowState;
     const ref = useRef<HTMLElement>(null);
+    const restoreRectRef = useRef<DOMRect | null>(null);
 
     useGSAP(() => {
       const el = ref.current;
@@ -42,6 +51,7 @@ const WindowWrapper = (Component: any, windowKey: any) => {
       if (!el) return;
 
       if (isMaximized) {
+        restoreRectRef.current = el.getBoundingClientRect();
         gsap.to(el, {
           top: 0,
           left: 0,
@@ -51,19 +61,16 @@ const WindowWrapper = (Component: any, windowKey: any) => {
           duration: 0.3,
           ease: "power2.out",
         });
-      } else if (el.style.top !== "") {
-        const currentRect = el.getBoundingClientRect();
+      } else if (restoreRectRef.current) {
+        const currentRect = restoreRectRef.current;
         gsap.to(el, {
           top: currentRect.top,
           left: currentRect.left,
-          width: "auto",
-          height: "auto",
+          width: currentRect.width,
+          height: currentRect.height,
           borderRadius: "0.5rem",
           duration: 0.3,
           ease: "power2.out",
-          onComplete: () => {
-            gsap.set(el, { clearProps: "top,left,width,height" });
-          }
         });
       }
     }, [isMaximized]);
