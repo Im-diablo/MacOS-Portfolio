@@ -32,7 +32,7 @@ const setupTextHover = (
   const letters = container.querySelectorAll("span");
   const { min, max, default: base } = FONT_WEIGHTS[type];
 
-  const animateLetter = (letter: any, weight: any, duration = 0.25) => {
+  const animateLetter = (letter: any, weight: any, duration = 0.7) => {
     return gsap.to(letter, {
       duration,
       ease: "power2.out",
@@ -82,7 +82,7 @@ const Welcome = () => {
     <section id="welcome">
       <p ref={subtitleRef}>
         {renderText(
-          "Yoo, I'm Blaze! Welcome to my,",
+          "Yoo, I'm BlaZe! Welcome to my,",
           "text-3xl font-georama",
           300,
         )}
